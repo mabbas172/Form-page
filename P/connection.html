@@ -1,0 +1,408 @@
+#include <iostream>
+using namespace std;
+
+class Node
+{
+public:
+    int busID;
+    string routeName;
+    string departureTime;
+    int totalSeats;
+    int bookedSeats;
+
+    Node* next;
+
+    Node(int id, string route, string time, int total, int booked)
+    {
+        busID = id;
+        routeName = route;
+        departureTime = time;
+        totalSeats = total;
+        bookedSeats = booked;
+        next = NULL;
+    }
+};
+
+class BusLinkedList
+{
+private:
+    Node* head;
+
+public:
+    BusLinkedList()
+    {
+        head = NULL;
+    }
+
+    void insertAtStart()
+    {
+        int id, total, booked;
+        string route, time;
+
+        cout << "Enter Bus ID: ";
+        cin >> id;
+
+        cin.ignore();
+
+        cout << "Enter Route Name: ";
+        getline(cin, route);
+
+        cout << "Enter Departure Time: ";
+        getline(cin, time);
+
+        cout << "Enter Total Seats: ";
+        cin >> total;
+
+        cout << "Enter Booked Seats: ";
+        cin >> booked;
+
+        Node* newNode = new Node(id, route, time, total, booked);
+
+        newNode->next = head;
+        head = newNode;
+
+        cout << "Bus inserted at start." << endl;
+    }
+
+    void insertAtEnd()
+    {
+        int id, total, booked;
+        string route, time;
+
+        cout << "Enter Bus ID: ";
+        cin >> id;
+
+        cin.ignore();
+
+        cout << "Enter Route Name: ";
+        getline(cin, route);
+
+        cout << "Enter Departure Time: ";
+        getline(cin, time);
+
+        cout << "Enter Total Seats: ";
+        cin >> total;
+
+        cout << "Enter Booked Seats: ";
+        cin >> booked;
+
+        Node* newNode = new Node(id, route, time, total, booked);
+
+        if (head == NULL)
+        {
+            head = newNode;
+        }
+        else
+        {
+            Node* temp = head;
+
+            while (temp->next != NULL)
+            {
+                temp = temp->next;
+            }
+
+            temp->next = newNode;
+        }
+
+        cout << "Bus inserted at end." << endl;
+    }
+
+    void insertAtPosition()
+    {
+        int position;
+
+        cout << "Enter Position: ";
+        cin >> position;
+
+        if (position == 1)
+        {
+            insertAtStart();
+            return;
+        }
+
+        int id, total, booked;
+        string route, time;
+
+        cout << "Enter Bus ID: ";
+        cin >> id;
+
+        cin.ignore();
+
+        cout << "Enter Route Name: ";
+        getline(cin, route);
+
+        cout << "Enter Departure Time: ";
+        getline(cin, time);
+
+        cout << "Enter Total Seats: ";
+        cin >> total;
+
+        cout << "Enter Booked Seats: ";
+        cin >> booked;
+
+        Node* newNode = new Node(id, route, time, total, booked);
+
+        Node* temp = head;
+
+        for (int i = 1; i < position - 1 && temp != NULL; i++)
+        {
+            temp = temp->next;
+        }
+
+        if (temp == NULL)
+        {
+            cout << "Invalid Position." << endl;
+            return;
+        }
+
+        newNode->next = temp->next;
+        temp->next = newNode;
+
+        cout << "Bus inserted at position." << endl;
+    }
+
+    void searchRoute()
+    {
+        string route;
+
+        cin.ignore();
+
+        cout << "Enter Route Name to Search: ";
+        getline(cin, route);
+
+        Node* temp = head;
+        bool found = false;
+
+        while (temp != NULL)
+        {
+            if (temp->routeName == route)
+            {
+                cout << endl;
+                cout << "Bus Found" << endl;
+
+                displayNode(temp);
+
+                found = true;
+            }
+
+            temp = temp->next;
+        }
+
+        if (!found)
+        {
+            cout << "No bus found on this route." << endl;
+        }
+    }
+
+    void countRouteBuses()
+    {
+        string route;
+
+        cin.ignore();
+
+        cout << "Enter Route Name: ";
+        getline(cin, route);
+
+        int count = 0;
+
+        Node* temp = head;
+
+        while (temp != NULL)
+        {
+            if (temp->routeName == route)
+            {
+                count++;
+            }
+
+            temp = temp->next;
+        }
+
+        cout << "Total buses on this route: " << count << endl;
+    }
+
+    void deleteBus()
+    {
+        int id;
+
+        cout << "Enter Bus ID to Delete: ";
+        cin >> id;
+
+        if (head == NULL)
+        {
+            cout << "List is empty." << endl;
+            return;
+        }
+
+        if (head->busID == id)
+        {
+            Node* del = head;
+
+            head = head->next;
+
+            delete del;
+
+            cout << "Bus deleted." << endl;
+
+            return;
+        }
+
+        Node* temp = head;
+
+        while (temp->next != NULL && temp->next->busID != id)
+        {
+            temp = temp->next;
+        }
+
+        if (temp->next == NULL)
+        {
+            cout << "Bus not found." << endl;
+        }
+        else
+        {
+            Node* del = temp->next;
+
+            temp->next = temp->next->next;
+
+            delete del;
+
+            cout << "Bus deleted." << endl;
+        }
+    }
+
+    void highestBookedBus()
+    {
+        if (head == NULL)
+        {
+            cout << "No buses available." << endl;
+            return;
+        }
+
+        Node* temp = head;
+        Node* maxBus = head;
+
+        while (temp != NULL)
+        {
+            if (temp->bookedSeats > maxBus->bookedSeats)
+            {
+                maxBus = temp;
+            }
+
+            temp = temp->next;
+        }
+
+        cout << endl;
+        cout << "Bus with highest booked seats:" << endl;
+
+        displayNode(maxBus);
+    }
+
+    void displayRouteBuses()
+    {
+        string route;
+
+        cin.ignore();
+
+        cout << "Enter Route Name: ";
+        getline(cin, route);
+
+        Node* temp = head;
+        bool found = false;
+
+        while (temp != NULL)
+        {
+            if (temp->routeName == route)
+            {
+                displayNode(temp);
+
+                found = true;
+            }
+
+            temp = temp->next;
+        }
+
+        if (!found)
+        {
+            cout << "No buses found." << endl;
+        }
+    }
+
+    void displayNode(Node* temp)
+    {
+        cout << "Bus ID: " << temp->busID << endl;
+        cout << "Route: " << temp->routeName << endl;
+        cout << "Departure Time: " << temp->departureTime << endl;
+        cout << "Total Seats: " << temp->totalSeats << endl;
+        cout << "Booked Seats: " << temp->bookedSeats << endl;
+        cout << "------------------------" << endl;
+    }
+};
+
+int main()
+{
+    BusLinkedList busList;
+
+    int choice;
+
+    do
+    {
+        cout << endl;
+        cout << "===== Faisal Movers Menu =====" << endl;
+        cout << "1. Insert at Start" << endl;
+        cout << "2. Insert at End" << endl;
+        cout << "3. Insert at Position" << endl;
+        cout << "4. Search Bus by Route" << endl;
+        cout << "5. Count Buses on Route" << endl;
+        cout << "6. Delete Bus" << endl;
+        cout << "7. Highest Booked Bus" << endl;
+        cout << "8. Display Buses by Route" << endl;
+        cout << "9. Exit" << endl;
+
+        cout << "Enter Choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1:
+                busList.insertAtStart();
+                break;
+
+            case 2:
+                busList.insertAtEnd();
+                break;
+
+            case 3:
+                busList.insertAtPosition();
+                break;
+
+            case 4:
+                busList.searchRoute();
+                break;
+
+            case 5:
+                busList.countRouteBuses();
+                break;
+
+            case 6:
+                busList.deleteBus();
+                break;
+
+            case 7:
+                busList.highestBookedBus();
+                break;
+
+            case 8:
+                busList.displayRouteBuses();
+                break;
+
+            case 9:
+                cout << "Program Ended." << endl;
+                break;
+
+            default:
+                cout << "Invalid Choice." << endl;
+        }
+
+    } while(choice != 9);
+
+    return 0;
+}
